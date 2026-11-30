@@ -477,8 +477,29 @@ services in `compose.e2e.yml` (which `compose.demo.yml` layers on) and listed in
 
 `frontends/apps/checkout` reads a `branding.yaml` and a `config.yaml` (examples
 in `config/checkout/`), by TypeScript in a different process. Nothing in
-`vpay-config` reads them. As of 2026-09-16 **no container has been started with
-the Helm chart supplying them, because the chart cannot yet.**
+`vpay-config` reads them. ~~As of 2026-09-16 **no container has been started with
+the Helm chart supplying them, because the chart cannot yet.**~~
+
+_Corrected 2026-11-30 (vpay PR adding `checkout.branding` / `checkout.config`):
+this said the chart could not supply them, true until then._ The chart now
+writes both into one ConfigMap, `<release>-checkout`, mounted at
+`/etc/vpay/checkout` (the page's default paths). What an agent gets wrong here:
+
+- **`checkout.config` is the file's `checkout:` section, not the whole file.**
+  The chart adds the `checkout:` key; writing it yourself nests it twice and
+  the page ignores the section.
+- **The schema is closed.** A key the page reads but the chart's
+  `values.schema.json` does not name fails at render. A new `branding.yaml` key
+  in `frontends/apps/checkout/src/config/settings.ts` needs the schema entry in
+  the same PR, or no Kubernetes operator can set it.
+- **`allowed_methods` names payment-method types** (`mtn_wallet`), can only
+  narrow, and `[]` is refused by the schema (the page would refuse every
+  payment).
+- **Both empty renders nothing**, so the page logs "no file … using defaults"
+  exactly as before. An edit rolls the pod through `checksum/checkout-files`;
+  the page reads the files once, at start.
+- **Proven as of 2026-11-30 by `just helm-check` and one kind-cluster install on
+  an authoring machine**, not by any CI cluster run.
 
 ## Config changes and in-flight payments
 

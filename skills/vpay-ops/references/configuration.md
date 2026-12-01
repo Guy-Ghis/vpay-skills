@@ -480,7 +480,7 @@ in `config/checkout/`), by TypeScript in a different process. Nothing in
 `vpay-config` reads them. ~~As of 2026-09-16 **no container has been started with
 the Helm chart supplying them, because the chart cannot yet.**~~
 
-_Corrected 2026-11-30 (vpay PR adding `checkout.branding` / `checkout.config`):
+_Corrected 2026-11-30 (vaam-apps/vpay#432, `checkout.branding` / `checkout.config`):
 this said the chart could not supply them, true until then._ The chart now
 writes both into one ConfigMap, `<release>-checkout`, mounted at
 `/etc/vpay/checkout` (the page's default paths). What an agent gets wrong here:
@@ -493,8 +493,9 @@ writes both into one ConfigMap, `<release>-checkout`, mounted at
   in `frontends/apps/checkout/src/config/settings.ts` needs the schema entry in
   the same PR, or no Kubernetes operator can set it.
 - **`allowed_methods` names payment-method types** (`mtn_wallet`), can only
-  narrow, and `[]` is refused by the schema (the page would refuse every
-  payment).
+  narrow, and `[]` is refused by the schema. The page itself would ignore an
+  empty list with a WARN and keep every rail on offer, so the schema stops it
+  looking like a restriction.
 - **Both empty renders nothing**, so the page logs "no file … using defaults"
   exactly as before. An edit rolls the pod through `checksum/checkout-files`;
   the page reads the files once, at start.

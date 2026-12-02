@@ -92,6 +92,7 @@ Deployment passes `args: ["worker"]`.
 | `ServiceAccount`                   | `automountServiceAccountToken: false`                                                                                                                                                                                                                                                                                                        |
 | `PodDisruptionBudget`              | `minAvailable: 1`; server, **and management when enabled**                                                                                                                                                                                                                                                                                   |
 | `ConfigMap` overlay                | optional; mounted with `subPath`. **Splits into two** when `management.enabled` — each tier needs its own `deployment.surfaces`                                                                                                                                                                                                              |
+| `ConfigMap` checkout               | optional, since 2026-11-30: `checkout.branding` / `checkout.config` → the page's `branding.yaml` / `config.yaml` at `/etc/vpay/checkout`; nothing rendered when both are empty                                                                                                                                                               |
 | `Ingress` ×4                       | `-api` (`/v1`), `-token` (`/v1/oauth/token`, tighter `limit-rps`; mounted behind it only where `auth.methods` permits `machine_tokens`, which an absent key does, and since 2026-10-27 it mints `/v1` and `/mcp/v1` tokens; from 2026-10-26 until then only `/mcp/v1`), `-provider` (`/provider`, **on by default**), `-checkout` (optional) |
 | `HTTPRoute`                        | optional (`route.enabled`); **one** object, **four rules** since ADR-0022 added `/dash/v1`                                                                                                                                                                                                                                                   |
 | `NetworkPolicy`                    | optional, default-deny both directions                                                                                                                                                                                                                                                                                                       |
@@ -484,6 +485,10 @@ is an unmetered token endpoint that renders, validates and reports healthy."
   payer link vpay mints is built on. **The chart cannot check it** (the overlay
   is opaque YAML to it) and a disagreement is a `session.url` that resolves to
   nothing, **with no log anywhere naming a port**.
+- **The page's branding and settings files**, since 2026-11-30, from
+  `checkout.branding` and `checkout.config`; see
+  [configuration.md](configuration.md), "The checkout page reads its own two
+  files". Before that the chart could not supply them at all.
 
 ## Verifying the chart
 
